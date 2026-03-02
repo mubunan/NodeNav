@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网站导航</title>
+  <script src="./lib/react.production.min.js"></script>
+  <script src="./lib/react-dom.production.min.js"></script>
+  <script src="./lib/babel.min.js"></script>
+  <script src="./lib/axios.min.js"></script>
+  <style>
+    /* 遮罩层 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    /* 毛玻璃盒子 */
+    .modal-box {
+      width: 350px;
+      padding: 30px;
+      border-radius: 16px;
+
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* 输入框 */
+    .modal-box input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    /* 按钮区域 */
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    /* 按钮 */
+    .modal-buttons button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.7);
+      transition: 0.2s;
+    }
+
+    .modal-buttons button:hover {
+      background: rgba(255, 255, 255, 1);
+    }
+
+    /* 动画 */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .card-container {
+      display: flex;
+      flex-wrap: wrap;
+      /* 自动换行 */
+      gap: 16px;
+      /* 卡片间距 */
+      justify-content: flex-start;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      width: 200px;
+      /* 卡片宽度 */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-icon {
+      border-radius: 50%;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      margin: 8px 0 4px;
+    }
+
+    .card-note {
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="box"></div>
+  <div id="box1"></div>
+  <script type="text/babel">
+    const token = localStorage.getItem("token");
+    // 没 token 直接跳回登录
+    if (!token) {
+      window.location.href = "/";
+    }
+
+    // 页面加载完成后请求数据
+
+    class Select_node extends React.Component {
+      state = {
+        data: [],
+      }
+      // 发起请求获取数据
+      getData = () => {
+        axios.get("/select_index", {
+          headers: {
+            Authorization: "Bearer " + token
+          }
+        })
+          .then(res => {
+            this.setState({ data: res.data })
+          })
+          .catch(err => {
+            console.log("请求失败", err);
+            alert("登录已失效，请重新登录");
+            localStorage.removeItem("token");
+            window.location.href = "/";
+          });
+      }
+      // 页面更新执行
+      componentDidMount() {
+        this.getData()
+      }
+      //完成跳转逻辑
+      toLink = (link) => {
+        console.log(link);
+
+        window.open(link, "_blank");  // 在新标签页打开
+
+      }
+      render() {
+
+
+        return (
+          <div className="card-container">
+            {
+              this.state.data.map(item => (
+                <div className="card" key={item.id} onClick={() => this.toLink(item.web_link)}>
+                  <img src={item.ico} width={20} height={20} loading="lazy" />
+                  <h4 className="card-title">{item.web_name}</h4>
+                  <p className="card-note">{item.web_note}</p>
+                </div>
+              ))
+            }
+          </div>
+        )
+      }
+    }
+    ReactDOM.render(<Select_node ref={ref => window.Select_nodeRef = ref} />, document.getElementById("box"))
+
+    class Insert_node extends React.Component {
+      state = {
+        showModal: false,
+        web_name: "",
+        web_note: "",
+        web_link: "",
+        title_one: "1",
+        title_two: "1"
+      }
+      // 发送数据
+      sendData = () => {
+        const data = {
+          web_name: this.state.web_name,
+          web_note: this.state.web_note,
+          web_link: this.state.web_link,
+          title_one: this.state.title_one,
+          title_two: this.state.title_two,
+        };
+        axios.post("/insert_index", data, {
+          headers: {
+            Authorization: "Bearer " + token, // 你的 token 已经处理好
+          },
+        })
+          .then((res) => {
+            console.log("后端返回:", res.data);
+            alert("提交成功!");
+            this.closeModal();
+            if (window.Select_nodeRef) {
+              window.Select_nodeRef.getData()
+            }
+          })
+          .catch((err) => {
+            console.error("请求失败:", err);
+            alert("提交失败");
+            this.closeModal();
+            if (window.Select_nodeRef) {
+              window.Select_nodeRef.getData()
+            }
+          });
+      }
+      // 显示模态框
+      openModal = () => {
+        this.setState({ showModal: true });
+      };
+      // 关闭模态框
+      closeModal = () => {
+        this.setState({ showModal: false });
+      };
+      // 输入数据更新
+      handleChange = (e) => {
+        this.setState({
+          [e.target.name]: e.target.value
+        })
+        console.log(e.target.name);
+
+      }
+      render() {
+
+
+        return (
+          <div>
+            <button onClick={this.openModal}>新增数据</button>
+
+            {this.state.showModal && (
+              <div className="modal-overlay">
+                <div className="modal-box">
+                  <input name="web_name" type="text" autoComplete="off" onChange={this.handleChange} placeholder="网页名称" />
+                  <input name="web_note" type="text" autoComplete="off" onChange={this.handleChange} placeholder="网页备注" />
+                  <input name="web_link" type="text" autoComplete="off" onChange={this.handleChange} placeholder="网址" />
+
+                  <div className="modal-buttons">
+                    <button onClick={this.sendData}>确定</button>
+                    <button onClick={this.closeModal}>取消</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      }
+    }
+
+    ReactDOM.render(<Insert_node />, document.getElementById("box1"))
+  </script>
+
+</body>
+
+</html>
