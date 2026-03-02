@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>欢迎加入</title>
+    <script src="./lib/react.production.min.js"></script>
+    <script src="./lib/react-dom.production.min.js"></script>
+    <script src="./lib/babel.min.js"></script>
+    <script src="./lib/axios.min.js"></script>
+</head>
+<body>
+    <div id="box"></div>
+
+
+  <script type="text/babel">
+    
+    class Register extends React.Component {
+      state = {
+        username: ""
+      }
+
+      loginSubmit = () => {
+        axios.post("/insert_user", {
+          name: document.getElementById("username").value,
+          password: document.getElementById("password").value
+        }).then(res => {
+          const token = res.data.token;
+          localStorage.setItem("token", token);
+          alert("注册成功");
+          window.location.href = "/";   // ✅ 直接执行跳转
+
+        }).catch(err => {
+          console.log("登录失败", err);
+          alert("用户名重复或有其他异常");
+        });
+      }
+
+
+      render() {
+        return (
+          <div>
+            <h3>欢迎回来</h3>
+            <span>用户名：</span> <input id="username" autoComplete="off" type="text" /><br />
+            <span>密&emsp;码：</span> <input autoComplete="off" id="password" type="password" />
+
+            <br /><button onClick={this.loginSubmit}>注册</button>
+          </div>
+        )
+      }
+    }
+    ReactDOM.render(<Register/>,document.getElementById("box"))
+
+  </script>
+
+
+
+
+
+</body>
+</html>
